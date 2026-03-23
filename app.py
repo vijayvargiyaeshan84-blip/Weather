@@ -5,7 +5,7 @@ from datetime import datetime
 
 app = Flask(__name__)
 
-API_KEY  = os.environ.get("OPENWEATHER_API_KEY", "your_api_key_here")
+API_KEY  = os.environ.get("OPENWEATHER_API_KEY")
 BASE_URL = "https://api.openweathermap.org/data/2.5"
 GEO_URL  = "http://api.openweathermap.org/geo/1.0"
 
@@ -40,6 +40,9 @@ def get_languages():
 
 @app.route("/api/weather")
 def weather():
+    if not API_KEY:
+        return jsonify({"error": "API key not configured. Set the OPENWEATHER_API_KEY environment variable."}), 500
+
     city  = request.args.get("city",  "").strip()
     units = request.args.get("units", "metric")
     lang  = request.args.get("lang",  "en")
@@ -148,6 +151,9 @@ def weather():
 
 @app.route("/api/suggestions")
 def suggestions():
+    if not API_KEY:
+        return jsonify([])
+
     query = request.args.get("q", "").strip()
     if len(query) < 2:
         return jsonify([])
